@@ -1,0 +1,40 @@
+{
+  "description": "Custom deepsec matchers for hack_scanner project-specific detection.",
+  "custom_matchers": [
+    {
+      "slug": "hack-scanner-sensitive-endpoint",
+      "noise_tier": "precise",
+      "description": "Hack Scanner internal endpoints that shouldn't be exposed in production",
+      "patterns": [
+        ["(?:/hack_scanner|/deepsec_matchers|/shannon_context)\\s*:", 0],
+        ["__init__\\s*.*(?:CONFIG|_GlobalRequestsWrapper)", 0]
+      ]
+    },
+    {
+      "slug": "hardcoded-credentials-pattern",
+      "noise_tier": "normal",
+      "description": "Hardcoded credentials in configuration files",
+      "patterns": [
+        ["(?i)(?:password|passwd|pwd|secret|token|key)\\s*[:=]\\s*[\\\"'][A-Za-z0-9_\\-/]{16,}[\\\"']", 0]
+      ]
+    },
+    {
+      "slug": "unescaped-template-output",
+      "noise_tier": "normal",
+      "description": "Potentially unescaped user data in templates or HTML output",
+      "patterns": [
+        ["(?:render|respond)\\w*\\([^)]*\\+.*(?:request|param|query|input)", 0],
+        ["f[\\\"'][^\\\"]*(?:SELECT|INSERT|UPDATE|DELETE)[^\\\"]*\\{", 0]
+      ]
+    },
+    {
+      "slug": "dangerous-file-operation",
+      "noise_tier": "normal",
+      "description": "File operations with user-controlled paths",
+      "patterns": [
+        ["(?:open|readFile|writeFile|unlink|rename)\\s*\\([^)]*(?:req|param|query|input)", 0],
+        ["os\\.path\\.join\\s*\\(.*(?:request|param)", 0]
+      ]
+    }
+  ]
+}

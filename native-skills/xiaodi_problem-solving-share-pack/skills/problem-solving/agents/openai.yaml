@@ -1,0 +1,4 @@
+interface:
+  display_name: "problem solving"
+  short_description: "按需澄清、分析、决策与行动"
+  default_prompt: "使用 $problem-solving 选择一个最小必要方法，帮我澄清问题并推进到可执行的下一步。"

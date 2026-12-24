@@ -1,0 +1,6 @@
+interface:
+  display_name: "Hack Scanner"
+  short_description: "综合 URL、API、文件与网络安全扫描及报告"
+  default_prompt: "使用 $hack-scanner 扫描目标并生成结构化漏洞报告。"
+policy:
+  allow_implicit_invocation: true

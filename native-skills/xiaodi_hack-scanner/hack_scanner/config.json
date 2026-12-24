@@ -1,0 +1,277 @@
+{
+  "scanner": {
+    "timeout": 30,
+    "max_depth": 3,
+    "max_pages": 100,
+    "concurrent": 5,
+    "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) HackScanner/1.0",
+    "proxy": {
+      "enabled": false,
+      "http": "",
+      "https": ""
+    },
+    "rate_limit": {
+      "enabled": true,
+      "per_domain_sec": 2.0,
+      "global_min_sec": 0.5
+    }
+  },
+  "ai": {
+    "enabled": true,
+    "provider": "ollama",
+    "model": "",
+    "base_url": "",
+    "api_key": "",
+    "temperature": 0.2,
+    "max_tokens": 4096
+  },
+  "urls": {
+    "check_ssl": true,
+    "check_headers": true,
+    "check_cors": true,
+    "check_sqli": true,
+    "check_xss": true,
+    "check_ssrf": true,
+    "check_rce": true,
+    "check_lfi": true,
+    "check_xxe": true,
+    "check_file_upload": true,
+    "check_deserialization": true,
+    "check_http_methods": true,
+    "check_dvcs_leak": true,
+    "check_openapi": true,
+    "check_cms_fingerprint": true,
+    "check_sqli_blind": true,
+    "check_ssrf_redirect": true,
+    "check_extended_headers": true,
+    "check_sensitive_data": true,
+    "check_unauthorized_access": true,
+    "check_authorization_bypass": true,
+    "check_csrf": true,
+    "check_password_reset": true,
+    "check_weak_password": true,
+    "check_business_logic": true,
+    "check_impact_eval": true,
+    "check_crlf_injection": true,
+    "check_jwt_vulnerability": true,
+    "check_subdomain_takeover": true,
+    "check_graphql_security": true,
+    "check_http_param_pollution": true,
+    "check_oob_blind_xss": true,
+    "check_oob_blind_ssrf": true,
+    "check_oob_blind_rce": true,
+    "enum_subdomains": true,
+    "dir_busting": {
+      "enabled": true,
+      "wordlist": [
+        "common.txt",
+        "directory-list-2.3-small.txt"
+      ],
+      "status_codes": [
+        200,
+        301,
+        302,
+        403,
+        401,
+        500
+      ]
+    }
+  },
+  "safety": {
+    "confirm_external_scan": true,
+    "max_requests_per_domain": 0,
+    "force_rate_limit": true,
+    "dangerous_modes": {
+      "webshell_upload": false,
+      "brute_force_password": false,
+      "payment_tampering": false,
+      "sql_sleep_dos": false,
+      "ssrf_internal_probes": false,
+      "http_delete_put": false,
+      "password_reset_trigger": false,
+      "dns_nuke": false
+    }
+  },
+  "files": {
+    "check_secrets": true,
+    "check_permissions": true,
+    "check_dependencies": true,
+    "deepsec_matchers": true,
+    "deepsec_noise_tiers": [
+      "precise",
+      "normal",
+      "noisy"
+    ],
+    "deepsec_info_path": "deepsec-info-template.md",
+    "deepsec_custom_matchers": "deepsec-custom.json",
+    "vuln_db": "cve-db.json"
+  },
+  "report": {
+    "format": [
+      "html",
+      "json"
+    ],
+    "output_dir": ".",
+    "severity_colors": {
+      "critical": "#dc3545",
+      "high": "#fd7e14",
+      "medium": "#ffc107",
+      "low": "#17a2b8",
+      "info": "#6c757d"
+    }
+  },
+  "tools": {
+    "sqlmap_path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python314\\Scripts\\sqlmap.exe",
+    "nmap_path": "C:\\Program Files (x86)\\Nmap\\nmap.exe",
+    "nikto_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\nikto.bat",
+    "dirb_path": "",
+    "john_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\john.bat",
+    "ffuf_path": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\ffuf.exe",
+    "feroxbuster_path": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\feroxbuster.exe",
+    "dirsearch_path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python314\\Scripts\\dirsearch.exe",
+    "wpscan_path": "C:\\tools\\ruby34\\bin\\wpscan.bat",
+    "amass_path": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\amass.exe",
+    "hakrawler_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\hakrawler.exe",
+    "hashcat_path": "C:\\ProgramData\\chocolatey\\bin\\hashcat.bat",
+    "exiftool_path": "C:\\ProgramData\\chocolatey\\bin\\exiftool.exe",
+    "semgrep_path": "",
+    "trufflehog_path": "C:\\ProgramData\\chocolatey\\bin\\trufflehog.exe",
+    "checkov_path": "",
+    "trivy_path": "C:\\Users\\Administrator\\AppData\\Local\\Microsoft\\WinGet\\Links\\trivy.exe",
+    "theharvester_path": "",
+    "sherlock_path": "",
+    "nuclei_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\nuclei.exe",
+    "gobuster_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\gobuster.exe",
+    "hydra_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\hydra.bat",
+    "masscan_path": "",
+    "subfinder_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\subfinder.exe",
+    "katana_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\katana.exe",
+    "gau_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\gau.exe",
+    "httpx_path": "C:\\Users\\Administrator\\AppData\\Local\\hack_scanner\\bin\\httpx.exe",
+    "binwalk_path": ""
+  },
+  "acunetix": {
+    "acu_sensor": {
+      "enabled": true,
+      "deep_fingerprint": true,
+      "cookie_tamper_test": true,
+      "header_injection_test": true,
+      "sensitive_param_probe": true,
+      "waf_max_results": 50
+    },
+    "js_renderer": {
+      "enabled": true,
+      "engine": "selenium",
+      "timeout": 30,
+      "wait_for_network_idle": true,
+      "extract_console_logs": true,
+      "extract_hidden_data": true,
+      "skip_if_no_browser": true
+    },
+    "distributed": {
+      "enabled": true,
+      "max_workers": 8,
+      "collect_timeout": 60,
+      "heartbeat_interval": 30,
+      "worker_capabilities": [
+        "subdomain_enum",
+        "port_scan",
+        "ssl_check",
+        "waf_detect"
+      ]
+    },
+    "tld_list": {
+      "enabled": true,
+      "path": "data/tld/public_suffix_list.dat",
+      "auto_update": false,
+      "update_url": "https://publicsuffix.org/list/public_suffix_list.dat"
+    },
+    "report_formats": {
+      "enabled": [
+        "html",
+        "json"
+      ],
+      "acunetix_export": false,
+      "csv_export": false,
+      "openapi_scan_result": false
+    }
+  },
+  "scan_profiles": {
+    "default": "thorough",
+    "presets": {
+      "quick": {
+        "modules": [
+          "ssl_check",
+          "headers_check",
+          "waf_detect"
+        ],
+        "timeout": 300,
+        "rate_limit_rpm": 60
+      },
+      "basic": {
+        "modules": [
+          "ssl_check",
+          "headers_check",
+          "waf_detect",
+          "xss_check",
+          "sqli_check",
+          "lfi_check",
+          "rce_check",
+          "cors_check"
+        ],
+        "timeout": 1800,
+        "rate_limit_rpm": 40
+      },
+      "thorough": {
+        "modules": [
+          "all_basic"
+        ],
+        "timeout": 3600,
+        "rate_limit_rpm": 30
+      },
+      "professional": {
+        "modules": [
+          "all"
+        ],
+        "timeout": 7200,
+        "rate_limit_rpm": 30
+      }
+    }
+  },
+  "mitm_proxy": {
+    "enabled": false,
+    "listen_port": 8080,
+    "cert_store_path": "./certs/",
+    "auto_renew_certs": true,
+    "ca_cert_name": "HackScanner-MITM-CA"
+  },
+  "waf_rules": {
+    "export_on_complete": false,
+    "formats": [
+      "f5_ireule",
+      "cloudflare_json"
+    ],
+    "output_dir": "./hack_report/waf_rules/"
+  },
+  "zero_discovery": {
+    "enabled": false,
+    "scan_level": "full",
+    "max_subnets_to_scan": 1,
+    "smb_enabled": true,
+    "snmp_enabled": true,
+    "mqtt_enabled": true,
+    "redis_enabled": true,
+    "port_range": [
+      21,
+      22,
+      80,
+      139,
+      445,
+      6379,
+      11211,
+      1883,
+      3306,
+      5432
+    ]
+  }
+}

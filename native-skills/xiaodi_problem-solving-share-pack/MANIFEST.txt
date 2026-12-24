@@ -1,0 +1,15 @@
+Problem Solving 分享包
+版本：2026-08-26
+
+文件：
+- AGENTS.md
+- README.md
+- install.ps1
+- skills/problem-solving/SKILL.md
+- skills/problem-solving/agents/openai.yaml
+- skills/problem-solving/references/prompt-templates.md
+
+验证：
+- Skill 官方 quick_validate.py 通过
+- 包含 12 个 Prompt 模板
+- 默认安装不覆盖已有配置

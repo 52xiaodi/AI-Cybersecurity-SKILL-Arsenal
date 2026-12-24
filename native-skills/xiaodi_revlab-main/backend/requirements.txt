@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pefile>=2023.2.7
+lief>=0.14
+capstone>=5.0
+sqlalchemy>=2.0
+python-multipart>=0.0.9
+psutil>=5.9
+pydantic>=2.5
+cryptography>=42.0

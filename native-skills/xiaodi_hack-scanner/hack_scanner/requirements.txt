@@ -1,0 +1,73 @@
+# ═══════════════════════════════════════════════
+# Hack Scanner — Python 依赖清单
+# ═══════════════════════════════════════════════
+# 安装方式: pip install -r requirements.txt
+# 分类: core(必需) / optional(推荐)/browser(可选)/doc(报告)/cloud(云存储)
+# ═══════════════════════════════════════════════
+
+# ── CORE: 核心依赖 (7 个模块直接 import) ─────────────
+requests>=2.31.0            # HTTP 客户端 — 全局限速包裹器 (7 个 scanner)
+urllib3>=2.1.0              # HTTP 连接池 + 重试机制
+beautifulsoup4>=4.12.0      # HTML/XML 解析 (5 个 scanner: BS4 BeautifulSoup)
+lxml>=4.9.0                 # lxml 高性能 XML/HTML 解析器
+pyyaml>=6.0                 # YAML 配置加载 (playbooks, config)
+jinja2>=3.1.0               # 报告模板渲染 (report templates)
+dnspython>=2.8.0            # DNS 查询 (dns_zone_transfer, domain_util)
+tldextract>=3.3.0           # 顶级域解析 (url_scanner.py 顶层 import，缺失则扫描器无法启动)
+cryptography>=42.0.0        # X.509 证书签发/验证 (cert_factory: MITM CA)
+certifi>=2024.0.0           # CA root certificates (mitm_proxy, cert_factory)
+
+# ── AI / MCP ────────────────────────────────────
+mcp>=1.0.0                  # Model Context Protocol 集成
+nltk>=3.8.0                 # NLP: 上下文分析、文本相似度 (ai_analyzer, shannon_context)
+
+# ── OPTIONAL-SECURITY: 安全工具 (推荐安装，每个模块独立 fallback) ─
+wafw00f>=2.4.0              # WAF/CDN 指纹识别 (waf_detector.py)
+shodan>=1.31.0              # Shodan 搜索引擎 API (osint_recon.py)
+sslyze>=6.3.0               # SSL/TLS 深度分析引擎 (ssl_deep_scan.py, ~5 classes)
+exifread>=3.5.0             # EXIF/GIS 元数据提取 (file_meta.py)
+whois>=1.20240129           # WHOIS 查询 (osint_recon.py)
+rapidfuzz>=3.0.0            # 域名相似度 (domain_similarity.py；不装则回退纯 Python Levenshtein)
+zaproxy>=0.6.0              # OWASP ZAP Python API (zap_scanner.py)
+
+# ── BROWSER: JS渲染 / SPA路由发现 (JSRenderScanner, DeepScanCrawler) ─
+selenium>=4.15.0            # Chrome/Firefox headless 浏览器引擎
+playwright>=1.40.0          # Chromium/Blink/WebKit 备选引擎
+nest_asyncio>=1.6.0         # Playwright sync API 兼容 asyncio event loop
+
+# ── DOC: 报告导出 ────────────────────────────────
+pdfkit>=1.0.0               # wkhtmltopdf HTML→PDF (fallback)
+weasyprint>=59.0            # CSS→PDF (备选 weasyprint，比 pdfkit 更稳定)
+
+# ── CLOUD: 云存储桶枚举 (可选) ───────────────────
+boto3>=1.34.0               # AWS S3/GCS/Azure 桶枚举 (boto3_bucket_enhancer.py)
+bcrypt>=4.1.0               # probe identifiers session 密码哈希
+
+# ── NETWORK: MITM + 并发优化 (可选) ───────────────
+gevent>=24.0.0              # greenlet-based 并发，MITM代理/密集扫描性能优化
+
+# ── OPTIONAL-EXT: 外部工具集成 — pip 可安装部分 (2026-08-25 集成批次) ─
+# 其余外部工具 (nikto/nmap/nuclei/sqlmap/john/hashcat/ffuf/feroxbuster/
+# dirsearch/wpscan/amass/hakrawler/exiftool/trufflehog/trivy) 为 CLI 二进制，
+# 按 README.md「推荐外部工具」段安装。以下 4 个为纯 Python 库，直接 pip 装：
+semgrep>=1.70.0             # Semgrep SAST (semgrep_wrapper.py，亦提供独立二进制)
+checkov>=3.2.0              # Checkov IaC 审计 (checkov_wrapper.py，亦提供独立二进制)
+# ⚠️ Python 3.13 注意: checkov 钉死 rustworkx 0.13.x, 该版本没有 cp313 win wheel,
+#    pip 只能源码编译(需 Rust 工具链 + C 编译器), 且其一堆老版本钉死会引发长时间
+#    依赖回溯 —— 实测 py3.13 上单条 `pip install -r` 卡 1 小时+ 且最后大概率失败,
+#    一个包失败会连累整条 -r 全部不装。py3.13 机器建议: 注释掉本行, 其余分开装;
+#    checkov 单独处理(先装 Rust 再 pip, 或用其独立二进制)。
+#    install_tools.bat 已按此分批处理(检测到 rustc 才装 checkov)。
+# 注意: PyPI 上 theHarvester 仅有 0.0.1，4.x 系列只在 GitHub 发布。
+# 本机已安装 theHarvester 4.11.1 (2026-08-25)，此处注释掉 git 直装行——
+# 否则每次 `pip install -r` 都要现场 git clone，网络一断整条安装全部回滚
+# (checkov/semgrep 等会跟着装不上)。新机器如需安装:
+#   git clone https://github.com/laramies/theHarvester && cd theHarvester && pip install .
+# theHarvester @ git+https://github.com/laramies/theHarvester@4.11.1   # OSINT 邮箱/子域收集 (theharvester_wrapper.py)
+sherlock-project>=0.16.0    # 社交账号枚举 (sherlock_wrapper.py)
+webdriver-manager>=4.0.0    # Selenium 驱动自动管理 (js_render_scanner.py 免手动匹配 ChromeDriver)
+
+# ── OPTIONAL-ASYNC: 异步并发升级 (备选) ────────────
+aiohttp>=3.9.0              # requests+gevent 路线的异步升级备选
+mitmproxy>=10.0.0           # mitm_proxy_scanner.py 的成熟替代后端
+psutil>=5.9.0               # 扫描进程资源监控 / 系统信息 (低优先级)

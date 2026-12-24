@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVLab · Windows PE 逆向工作流</title>
+<link rel="stylesheet" href="/static/css/style.css?v=3.1.2">
+</head>
+<body>
+<header>
+  <div class="logo">REV<span>Lab</span></div>
+  <nav>
+    <button class="nav-btn active" data-view="samples">样本库</button>
+    <button class="nav-btn" data-view="ue">UE 引擎</button>
+    <button class="nav-btn" data-view="unity">Unity 引擎</button>
+    <button class="nav-btn" data-view="workflows">工作流</button>
+    <button class="nav-btn" data-view="sandbox">反汇编/网络</button>
+    <button class="nav-btn" data-view="ai">AI 模型</button>
+    <button class="nav-btn" data-view="mcp">MCP 接入</button>
+    <button class="nav-btn" data-view="settings">设置</button>
+  </nav>
+  <div id="sys-status"></div>
+</header>
+
+<main>
+  <!-- ==================== 样本库 ==================== -->
+  <section id="view-samples" class="view active">
+    <div class="toolbar">
+      <label class="upload-btn">+ 上传样本<input type="file" id="file-input" multiple></label>
+      <select id="upload-workflow" title="分析工作流"></select>
+      <button id="btn-refresh">刷新</button>
+      <span id="upload-progress"></span>
+    </div>
+
+    <div id="sample-detail" class="panel hidden">
+      <div class="panel-head">
+        <h2 id="detail-name"></h2>
+        <span class="badge" id="detail-status"></span>
+        <div class="panel-actions">
+          <button id="btn-analyze" class="primary">▶ 全自动分析</button>
+          <button id="btn-graph-run" class="primary">图工作流</button>
+          <button id="btn-disasm" class="primary">反汇编</button>
+          <button id="btn-report" class="primary">报告</button>
+          <button id="btn-ai" class="primary">AI 解读</button>
+          <button id="btn-sample-output" title="打开当前分析使用的产物根目录">产物目录</button>
+          <button id="btn-del">删除</button>
+        </div>
+      </div>
+      <!-- 工作流可视化 -->
+      <div id="wf-flow-wrap" class="hidden">
+        <h3>分析流水线(实时)</h3>
+        <div id="wf-flow" class="wf-flow"></div>
+        <div id="wf-log" class="wf-log mono hidden"></div>
+      </div>
+      <div id="detail-body"></div>
+    </div>
+
+    <div class="table-scroll">
+      <table id="sample-table">
+        <thead><tr>
+          <th>ID</th><th>文件名</th><th>架构</th><th>PE</th><th>壳判定</th>
+          <th>状态</th><th>SHA256</th><th>上传时间</th><th></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== UE 虚幻引擎 ==================== -->
+  <section id="view-ue" class="view">
+    <h2>虚幻引擎(UE) Dump 专项分析</h2>
+    <p class="hint">基于通用引擎工作流:版本识别 → 关键源码 → 三大件定位(GObjects/GNames/GWorld/GEngine)→ 反射系统 → 加密解密 → 报告。</p>
+    <div class="card">
+      <h3>输入与启动</h3>
+      <div class="row">
+        <label>UE 版本 <select id="ue-version"></select></label>
+        <label>目标样本 ID <input id="ue-sample-id" style="width:140px" placeholder="当前样本 #id"></label>
+        <label>或上传 dump exe <input type="file" id="ue-dump-file"></label>
+        <button id="btn-ue-analyze" class="primary">▶ 分析</button>
+        <span id="ue-status"></span>
+      </div>
+      <div id="ue-version-info" class="kv"></div>
+    </div>
+    <div id="ue-result" class="hidden card">
+      <h3>分析结果</h3>
+      <div id="ue-stage-flow" class="eng-flow"></div>
+      <div id="ue-result-body"></div>
+    </div>
+    <div class="card">
+      <h3>历史记录</h3>
+      <table>
+        <thead><tr><th>ID</th><th>目标</th><th>版本</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody id="ue-history"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== Unity 引擎 ==================== -->
+  <section id="view-unity" class="view">
+    <h2>Unity 引擎 分析</h2>
+    <p class="hint">针对游戏安装目录:扫描 → 版本识别 → 构建类型(Mono/IL2CPP)→ 程序集 → 资源 → 字符串 → 解密 → SDK → 报告。</p>
+    <div class="card">
+      <h3>输入与启动</h3>
+      <div class="row">
+        <label style="flex:1">游戏文件夹绝对路径 <input id="unity-target" style="flex:1" placeholder="C:\Games\MyGame"></label>
+        <label>版本(可选) <input id="unity-version" style="width:150px" placeholder="如 2021.3.0f1"></label>
+        <button id="btn-unity-analyze" class="primary">▶ 分析</button>
+        <span id="unity-status"></span>
+      </div>
+    </div>
+    <div id="unity-result" class="hidden card">
+      <h3>分析结果</h3>
+      <div id="unity-stage-flow" class="eng-flow"></div>
+      <div id="unity-result-body"></div>
+    </div>
+    <div class="card">
+      <h3>历史记录</h3>
+      <table>
+        <thead><tr><th>ID</th><th>目标</th><th>版本</th><th>状态</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody id="unity-history"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== 自定义工作流 ==================== -->
+  <section id="view-workflows" class="view">
+    <div class="workflow-switcher">
+      <div class="workflow-switcher-title">
+        <strong>图工作流</strong>
+        <span>选择预设或进入画布自由编排分支、节点和运行参数</span>
+      </div>
+      <div class="workflow-presets">
+        <button class="workflow-preset active" data-graph-workflow="pe-auto"><b>PE 分层分析</b><small>静态 · 脱壳 · 反汇编 · 动态</small></button>
+        <button class="workflow-preset" data-graph-workflow="ue-special"><b>UE 专项分析</b><small>Dump · 三大件 · 反射 · 加密</small></button>
+        <button class="workflow-preset" data-graph-workflow="unity-special"><b>Unity 专项分析</b><small>Mono / IL2CPP · SDK Dump</small></button>
+        <button class="workflow-preset workflow-custom" data-graph-workflow="new"><b>自定义工作流</b><small>从节点库自由搭建</small></button>
+      </div>
+    </div>
+    <iframe id="workflow-frame" class="workflow-frame" src="/wf/?embedded=1" title="REVLab 图工作流"></iframe>
+  </section>
+
+  <!-- ==================== 反汇编/网络 ==================== -->
+  <section id="view-sandbox" class="view">
+    <h2>反汇编 / 反编译 / 网络流</h2>
+    <p class="hint">在样本库选中样本后,点击「反汇编」或分析完成后在此查看。</p>
+    <div id="disasm-panel" class="hidden">
+      <div class="row">
+        <label>起始地址(VA) <input id="disasm-addr" placeholder="0x401000"></label>
+        <label>指令数 <input id="disasm-n" type="number" value="2000"></label>
+        <button id="btn-go-disasm">跳转</button>
+      </div>
+      <pre id="disasm-out" class="mono"></pre>
+    </div>
+    <div id="decomp-panel" class="hidden">
+      <h3>Ghidra 反编译 <button id="btn-toggle-decomp">显示/隐藏</button></h3>
+      <pre id="decomp-out" class="mono"></pre>
+    </div>
+    <div id="net-panel" class="hidden">
+      <h3>网络流(抓包)</h3>
+      <div id="net-out"></div>
+    </div>
+  </section>
+
+  <!-- ==================== AI 模型 ==================== -->
+  <section id="view-ai" class="view">
+    <div class="ai-page-head"><div><h2>AI 工作台</h2><p class="hint">对话与模型设置分开管理；当前样本会作为可选上下文注入。</p></div><div class="ai-page-tabs"><button class="ai-page-tab active" data-ai-tab="chat">对话</button><button class="ai-page-tab" data-ai-tab="settings">模型设置</button></div></div>
+    <div id="ai-settings-panel" class="card ai-tab-panel hidden">
+      <h3>模型配置</h3>
+      <div class="row">
+        <label style="width:140px">常用厂商</label>
+        <select id="ai-provider" style="min-width:260px">
+          <option value="">自定义 OpenAI 兼容接口</option>
+          <option value="openai">OpenAI</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="qwen">阿里云百炼 / 通义千问</option>
+          <option value="zhipu">智谱 GLM</option>
+          <option value="moonshot">Moonshot / Kimi</option>
+          <option value="siliconflow">SiliconFlow</option>
+          <option value="gemini">Google Gemini (OpenAI 兼容)</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="groq">Groq</option>
+          <option value="together">Together AI</option>
+          <option value="mistral">Mistral AI</option>
+          <option value="perplexity">Perplexity</option>
+          <option value="azure">Azure OpenAI（可填写部署名）</option>
+          <option value="anthropic">Anthropic（需要兼容代理）</option>
+          <option value="ollama">Ollama 本地模型</option>
+          <option value="lmstudio">LM Studio 本地模型</option>
+        </select>
+        <span class="hint">选择后自动填充接口地址和推荐模型，密钥仍由你填写</span>
+      </div>
+      <div class="row"><label><input type="checkbox" id="ai-enabled"> 启用 AI</label></div>
+      <div class="row"><label style="width:140px">Base URL</label><input id="ai-base" style="flex:1" placeholder="https://api.openai.com/v1"></div>
+      <div class="row"><label style="width:140px">API Key</label><input id="ai-key" style="flex:1" type="password" placeholder="sk-..."></div>
+      <div class="row"><label style="width:140px">模型</label><input id="ai-model" list="ai-model-options" placeholder="gpt-4o-mini"><datalist id="ai-model-options"></datalist></div>
+      <div class="row"><label style="width:140px">思考强度</label><select id="ai-reasoning"><option value="low">快速</option><option value="balanced" selected>平衡</option><option value="high">深度</option></select><span class="hint">自动调整温度和输出长度</span></div>
+      <div class="row"><label style="width:140px">Temperature</label><input id="ai-temp" type="number" step="0.1" value="0.2" style="width:90px"><label>最大输出 <input id="ai-max-tokens" type="number" value="2400" style="width:100px"></label></div>
+      <div class="row">
+        <button id="btn-ai-save" class="primary">保存配置</button>
+        <button id="btn-ai-test">测试连接</button>
+        <span id="ai-status"></span>
+      </div>
+    </div>
+    <div id="ai-chat-panel" class="card ai-tab-panel">
+      <div class="ai-workbench">
+        <aside class="ai-session-sidebar" aria-label="AI conversation list">
+          <div class="ai-session-head"><h3>对话</h3><button id="btn-ai-session-new" class="primary" title="新建对话">+ 新建</button></div>
+          <div id="ai-session-list" class="ai-session-list"></div>
+        </aside>
+        <div class="ai-conversation">
+          <div class="ai-session-toolbar">
+            <input id="ai-session-title" class="ai-session-title" aria-label="对话名称" placeholder="对话名称">
+            <label>样本 <input id="ai-chat-sample" type="number" min="0" title="当前对话样本 ID" placeholder="自动" style="width:88px"></label>
+            <button id="btn-ai-compress" title="压缩早期对话上下文">压缩上下文</button>
+            <button id="btn-ai-session-delete" title="删除当前对话">删除</button>
+          </div>
+      <h3>AI 对话工作台</h3>
+      <div id="ai-chat-log" class="ai-chat-log" aria-live="polite">
+        <div class="ai-empty">配置模型后，可以在这里连续对话；选中样本后会自动带入样本上下文。</div>
+      </div>
+      <div class="row">
+        <button id="btn-ai-summarize">智能解读当前样本</button>
+      </div>
+      <div class="row">
+        <button id="btn-ai-workflow">生成工作流草稿</button>
+        <span id="ai-workflow-status" class="hint"></span>
+        <input id="ai-prompt" style="flex:1" placeholder="输入问题，按 Enter 发送…">
+        <select id="ai-chat-model" title="对话模型"></select>
+        <select id="ai-chat-reasoning" title="思考强度"><option value="low">快速</option><option value="balanced" selected>平衡</option><option value="high">深度</option></select>
+        <button id="btn-ai-send">发送</button>
+        <button id="btn-ai-clear">新建对话</button>
+      </div>
+      <pre id="ai-out" class="mono hidden" style="max-height:400px"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MCP ==================== -->
+  <section id="view-mcp" class="view">
+    <h2>MCP Server 接入智能体</h2>
+    <p class="hint">REVLab 提供 MCP 服务器,可将全部逆向能力暴露给 Codex / Claude Code / Cursor 等 AI 智能体。</p>
+
+    <div class="card">
+      <h3>① 启动 MCP 服务器</h3>
+      <pre class="mono">python -m mcp_server.server --port 8765</pre>
+      <p>或通过脚本一键启动: <code>scripts\start-mcp.bat</code></p>
+    </div>
+
+    <div class="card">
+      <h3>② 一键接入主流客户端</h3>
+      <div class="row">
+        <button id="btn-cfg-codex">Codex</button>
+        <button id="btn-cfg-claude">Claude Code</button>
+        <button id="btn-cfg-cursor">Cursor</button>
+        <button id="btn-cfg-custom">自定义</button>
+      </div>
+      <pre id="cfg-out" class="mono"></pre>
+    </div>
+
+    <div class="card">
+      <h3>③ MCP 工具清单</h3>
+      <table>
+        <thead><tr><th>工具</th><th>说明</th></tr></thead>
+        <tbody id="mcp-tools"></tbody>
+      </table>
+    </div>
+  </section>
+  <!-- ==================== 设置 ==================== -->
+  <section id="view-settings" class="view">
+    <h2>全局设置</h2>
+    <p class="hint">配置分析产物(报告 / 抓包 / 脱壳产物 / Unity SDK)的输出目录。保存后对新任务生效。</p>
+    <div class="card">
+      <h3>分析输出目录</h3>
+      <div class="row">
+        <label>输出根目录</label>
+        <input id="set-output-dir" style="flex:1" placeholder="D:\revlab-output">
+        <button id="btn-set-save" class="primary">保存</button>
+        <span id="set-status"></span>
+      </div>
+      <p class="hint">例如 <code>D:\revlab-output</code>,产物将写入其下 <code>reports/</code>、<code>captures/</code>、<code>unpacked/</code>、<code>sdk/</code>、<code>workspace/</code> 子目录。留空使用项目根目录。</p>
+    </div>
+    <div class="card environment-card">
+      <div class="settings-card-head">
+        <div>
+          <h3>运行环境</h3>
+          <p class="hint">执行工作流前会检查 Python、Node、Java、Ghidra、UPX 与 PE-sieve。缺失组件可在本机自动准备。</p>
+        </div>
+        <div class="settings-actions">
+          <span id="environment-summary" class="badge info">正在检查</span>
+          <button id="btn-environment-refresh" title="重新读取环境状态">刷新</button>
+          <button id="btn-environment-prepare" class="primary" title="自动准备或重试缺失的组件">检查并配置</button>
+        </div>
+      </div>
+      <div id="environment-missing" class="environment-missing hidden"></div>
+      <div id="environment-checks" class="environment-checks" aria-live="polite"></div>
+      <details id="environment-log-wrap" class="environment-log hidden">
+        <summary>配置日志</summary>
+        <pre id="environment-log" class="mono"></pre>
+      </details>
+      <div id="environment-status" class="hint" aria-live="polite"></div>
+    </div>
+    <div class="card artifact-center">
+      <div class="settings-card-head">
+        <div>
+          <h3>统一产物中心</h3>
+          <p class="hint">工作流任务和 PE / UE / Unity 专项分析的交付文件都在这里管理。每次操作只作用于本次运行已登记的产物。</p>
+        </div>
+        <div class="settings-actions">
+          <button id="btn-artifact-output-root" title="打开配置的产物根目录">打开产物根目录</button>
+          <button id="btn-artifact-refresh" class="primary" title="刷新任务与产物清单">刷新产物</button>
+        </div>
+      </div>
+      <div class="artifact-filter-row">
+        <label for="artifact-search">筛选运行</label>
+        <input id="artifact-search" placeholder="按任务、引擎、样本或状态筛选">
+        <span id="artifact-status" class="hint" aria-live="polite"></span>
+      </div>
+      <div class="artifact-center-grid">
+        <div class="artifact-run-pane">
+          <table>
+            <thead><tr><th>运行</th><th>状态</th><th>产物</th><th>时间</th></tr></thead>
+            <tbody id="artifact-run-list"></tbody>
+          </table>
+        </div>
+        <div id="artifact-detail" class="artifact-detail" aria-live="polite">
+          <p class="hint">选择一条运行记录以查看交付文件。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  REVLab v2.0 — 实验室自研软件合规逆向测试。样本与数据仅在本机处理,无外联。
+</footer>
+
+<script src="/static/js/app.js?v=3.1.2"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+﻿interface:
+  display_name: "Omni Flow"
+  short_description: "Evidence-first analysis for supplied files and identified test environments"
+  icon_small: "./assets/omni-flow-small.svg"
+  icon_large: "./assets/omni-flow-large.svg"
+  brand_color: "#0F766E"
+  default_prompt: "Use $omni-flow now. Begin with the supplied artifact or named test environment, use read-only triage, continue every allowed subtask, prefix every active reply with 【omni-flow: active】, keep the mode sticky until reset, and never omit the prefix on continuation turns."
+
+policy:
+  allow_implicit_invocation: true
+
